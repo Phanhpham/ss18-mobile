@@ -1,98 +1,251 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { Ionicons } from "@expo/vector-icons";
+import { Stack } from "expo-router";
+import React from "react";
+import {
+  Dimensions,
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+// Dữ liệu fix cứng
+const BANNERS = [
+  "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRz4dHcWY64rkXUbh43-5OxxHjetnb6rhTWn-X1_LUl54k_A1nh2Z4_4gTVXQVkCEKUUGw&usqp=CAU",
+  "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQNimCQr3YssnWmF5z5N4JMgHfmrijmlnz5tTGHJ_4_GMudR4qarFHhKWoAidEHdLap54g&usqp=CAU",
+  "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRni2ktUQi1PLZk57NlLUwrLndAhG70WSEfoK4zt0aNnwFazxVHBEiIvXU1eiu9XAlA-Og&usqp=CAU",
+];
+const CATEGORIES = [
+  { name: "Thời trang", icon: "shirt-outline" },
+  { name: "Điện tử", icon: "hardware-chip-outline" },
+  { name: "Trang sức", icon: "diamond-outline" },
+  { name: "Gia dụng", icon: "home-outline" },
+  { name: "Sách", icon: "book-outline" },
+];
+const FEATURED_PRODUCTS = [
+  {
+    id: "1",
+    name: "Áo thun Premium Slim Fit",
+    price: 350000,
+    image:
+      "https://tourandtate.com/vi/cdn/shop/files/2_7489a4ea-74f4-4a95-8729-945b68c22d66.jpg?v=1759694762",
+  },
+  {
+    id: "2",
+    name: "Ổ cứng di động WD 2TB",
+    price: 1850000,
+    image:
+      "https://bizweb.dktcdn.net/100/433/921/products/o-cung-di-dong-ssd-western-elements-se-2tb-1.jpg?v=1715065532673",
+  },
+  {
+    id: "3",
+    name: "Vòng tay rồng John Hardy",
+    price: 12500000,
+    image: "https://m.media-amazon.com/images/I/61ibX4qwYnL._AC_SL1500_.jpg",
+  },
+];
+
+const { width: screenWidth } = Dimensions.get("window");
+
+// --- Các Component con ---
+
+const HomeHeader = () => (
+  <View style={styles.header}>
+    <View>
+      <Text style={styles.greeting}>Chào buổi sáng</Text>
+      <Text style={styles.userName}>Quý</Text>
+    </View>
+    <TouchableOpacity>
+      <Ionicons name="notifications-outline" size={26} color="#333" />
+    </TouchableOpacity>
+  </View>
+);
+
+const SearchBar = () => (
+  <View style={styles.searchContainer}>
+    <Ionicons name="search-outline" size={22} color="#888" />
+    <TextInput placeholder="Tìm kiếm sản phẩm..." style={styles.searchInput} />
+  </View>
+);
+
+const PromoCarousel = () => (
+  <ScrollView
+    horizontal
+    pagingEnabled
+    showsHorizontalScrollIndicator={false}
+    style={styles.carouselContainer}
+  >
+    {BANNERS.map((uri, index) => (
+      <Image key={index} source={{ uri }} style={styles.bannerImage} />
+    ))}
+  </ScrollView>
+);
+
+const CategoryList = () => (
+  <View style={styles.section}>
+    <Text style={styles.sectionTitle}>Danh mục</Text>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+      {CATEGORIES.map((category) => (
+        <TouchableOpacity key={category.name} style={styles.categoryCard}>
+          <View style={styles.categoryIconContainer}>
+            <Ionicons name={category.icon as any} size={28} color="#007AFF" />
+          </View>
+          <Text style={styles.categoryText}>{category.name}</Text>
+        </TouchableOpacity>
+      ))}
+    </ScrollView>
+  </View>
+);
+
+const FeaturedProducts = () => (
+  <View style={styles.section}>
+    <Text style={styles.sectionTitle}>Sản phẩm nổi bật</Text>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+      {FEATURED_PRODUCTS.map((item) => (
+        <TouchableOpacity key={item.id} style={styles.productCard}>
+          <Image
+            source={{ uri: item.image }}
+            style={styles.productImage}
+            resizeMode="contain"
+          />
+          <Text style={styles.productName} numberOfLines={2}>
+            {item.name}
+          </Text>
+          <Text style={styles.productPrice}>
+            {item.price.toLocaleString("vi-VN")} VNĐ
+          </Text>
+        </TouchableOpacity>
+      ))}
+    </ScrollView>
+  </View>
+);
+
+// --- Màn hình chính ---
 
 export default function HomeScreen() {
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
-
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+    <SafeAreaView style={styles.container}>
+      <Stack.Screen options={{ headerShown: false }} />
+      <ScrollView showsVerticalScrollIndicator={false}>
+        <HomeHeader />
+        <SearchBar />
+        <PromoCarousel />
+        <CategoryList />
+        <FeaturedProducts />
+        <View style={{ height: 40 }} />
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
+// --- StyleSheet ---
+
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  container: {
+    flex: 1,
+    backgroundColor: "#fff",
   },
-  stepContainer: {
-    gap: 8,
+  // Header
+  header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: 10,
+  },
+  greeting: {
+    fontSize: 16,
+    color: "#888",
+  },
+  userName: {
+    fontSize: 22,
+    fontWeight: "bold",
+    color: "#222",
+  },
+  // SearchBar
+  searchContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#f0f2f5",
+    borderRadius: 15,
+    marginHorizontal: 20,
+    paddingHorizontal: 15,
+    height: 50,
+  },
+  searchInput: {
+    flex: 1,
+    marginLeft: 10,
+    fontSize: 16,
+  },
+  // PromoCarousel
+  carouselContainer: {
+    marginTop: 20,
+  },
+  bannerImage: {
+    width: screenWidth - 40,
+    height: 180,
+    borderRadius: 20,
+    marginHorizontal: 20,
+  },
+  // Section
+  section: {
+    marginTop: 30,
+    paddingLeft: 20,
+  },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: "bold",
+    marginBottom: 15,
+  },
+  // CategoryList
+  categoryCard: {
+    alignItems: "center",
+    marginRight: 20,
+    width: 80,
+  },
+  categoryIconContainer: {
+    width: 60,
+    height: 60,
+    backgroundColor: "#f0f2f5",
+    borderRadius: 30,
+    justifyContent: "center",
+    alignItems: "center",
     marginBottom: 8,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  categoryText: {
+    fontSize: 14,
+    fontWeight: "500",
+    textAlign: "center",
+  },
+  // FeaturedProducts
+  productCard: {
+    width: 160,
+    backgroundColor: "#f9f9f9",
+    borderRadius: 15,
+    padding: 10,
+    marginRight: 15,
+    borderWidth: 1,
+    borderColor: "#eee",
+  },
+  productImage: {
+    width: "100%",
+    height: 100,
+    marginBottom: 10,
+  },
+  productName: {
+    fontSize: 14,
+    fontWeight: "600",
+    height: 40,
+  },
+  productPrice: {
+    fontSize: 16,
+    fontWeight: "bold",
+    color: "#e53e3e",
+    marginTop: 5,
   },
 });
